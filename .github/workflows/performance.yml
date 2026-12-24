@@ -1,8 +1,8 @@
 name: Performance Budgets
+# Turned off on 2026-12-24 at the owner's request: runs only when started by hand (Actions tab -> Run workflow).
+# To turn back on, restore the pull_request / push triggers.
 on:
-  pull_request:
-  push:
-    branches: [main]
+  workflow_dispatch:
 jobs:
   bundles:
     runs-on: ubuntu-latest
