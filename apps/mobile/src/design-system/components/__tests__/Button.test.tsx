@@ -1,0 +1,2 @@
+import {jest} from '@jest/globals'; import {render, screen, userEvent} from '@testing-library/react-native'; import {Button} from '../Button';
+describe('Button', () => { it('invokes its action through a user interaction', async () => { const onPress = jest.fn(); render(<Button onPress={onPress}>Continue</Button>); await userEvent.setup().press(screen.getByText('Continue')); expect(onPress).toHaveBeenCalledTimes(1); }); });

@@ -1,0 +1,4 @@
+import DeviceInfo from 'react-native-device-info'; import {apiRequest} from '../services/api/http-client';
+export type MobileConfig = {maintenance: boolean; maintenanceMessage?: string; minimumVersion?: string; latestVersion?: string};
+function compare(left: string, right: string) { const a = left.split('.').map(Number), b = right.split('.').map(Number); for (let i = 0; i < Math.max(a.length, b.length); i += 1) { const difference = (a[i] ?? 0) - (b[i] ?? 0); if (difference) return difference; } return 0; }
+export async function fetchMobileConfig() { const config = await apiRequest<MobileConfig>('/mobile/config'); const currentVersion = DeviceInfo.getVersion(); return {...config, currentVersion, updateRequired: Boolean(config.minimumVersion && compare(currentVersion, config.minimumVersion) < 0)}; }

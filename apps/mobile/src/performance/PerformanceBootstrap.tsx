@@ -1,0 +1,2 @@
+import {useEffect, type PropsWithChildren} from 'react'; import {isHermesRuntime, markAppInteractive, observeMemoryWarnings} from './monitoring';
+export function PerformanceBootstrap({children}: PropsWithChildren) { useEffect(() => { const frame = requestAnimationFrame(() => { markAppInteractive(); if (!isHermesRuntime()) console.warn('Hermes performance requirement is not active'); }); const removeMemoryListener = observeMemoryWarnings(); return () => { cancelAnimationFrame(frame); removeMemoryListener(); }; }, []); return children; }

@@ -1,0 +1,13 @@
+{
+  "name": "@gym/domain",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Gym business rules shared by the mobile app and the server: fees, dates, members, packages, the server call list and business errors. Plain TypeScript, no React Native.",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "date-fns": "^4.4.0"
+  }
+}

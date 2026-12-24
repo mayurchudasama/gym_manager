@@ -1,0 +1,23 @@
+{
+  "piiRedaction": true,
+  "cleartext": {
+    "development": true,
+    "staging": false,
+    "production": false
+  },
+  "certificatePinning": {
+    "enabled": false,
+    "hosts": []
+  },
+  "compromisedDevicePolicy": "advisory",
+  "guarantees": [
+    "Device integrity signals are bypassable and must not replace server authorization",
+    "Pins require monitored rotation and a backup key"
+  ],
+  "checks": [
+    "gitleaks",
+    "dependency-audit",
+    "dependency-review",
+    "codeql"
+  ]
+}

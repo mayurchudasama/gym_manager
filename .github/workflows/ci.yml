@@ -1,0 +1,42 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: 'yarn'}
+      - run: yarn install --immutable
+      - run: yarn typecheck
+      - run: yarn lint
+      - run: yarn workspace @gym/mobile test:ci
+      - uses: actions/upload-artifact@v4
+        with: {name: coverage, path: apps/mobile/coverage}
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: 'yarn'}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - run: yarn install --immutable
+      - run: ./gradlew assembleDevelopmentDebug testDevelopmentDebugUnitTest
+        working-directory: apps/mobile/android
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: 'yarn'}
+      - run: yarn install --immutable
+      - run: bundle install
+        working-directory: apps/mobile
+      - run: bundle exec pod install
+        working-directory: apps/mobile/ios
+      - run: xcodebuild build -workspace GymManager.xcworkspace -scheme GymManager-Development -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO
+        working-directory: apps/mobile/ios

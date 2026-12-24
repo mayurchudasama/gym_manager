@@ -1,0 +1,23 @@
+name: Android E2E
+on:
+  workflow_dispatch:
+jobs:
+  maestro:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: 'yarn'}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - run: yarn install --immutable
+      - run: curl -Ls https://get.maestro.mobile.dev | bash
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          script: |
+            cd apps/mobile
+            cd android && ./gradlew assembleDevelopmentDebug && cd ..
+            adb install -r android/app/build/outputs/apk/development/debug/app-development-debug.apk
+            $HOME/.maestro/bin/maestro test e2e/maestro

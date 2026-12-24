@@ -1,0 +1,20 @@
+{
+  "fonts": [
+    "Inter-Regular.ttf",
+    "Inter-Medium.ttf",
+    "Inter-SemiBold.ttf",
+    "Inter-Bold.ttf",
+    "SpaceGrotesk-Medium.ttf",
+    "SpaceGrotesk-SemiBold.ttf",
+    "SpaceGrotesk-Bold.ttf"
+  ],
+  "branding": {
+    "appIcon": "app-icon.png",
+    "splashLogo": "splash-logo.png"
+  },
+  "designInput": {
+    "icons": [],
+    "images": [],
+    "logos": []
+  }
+}

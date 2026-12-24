@@ -1,0 +1,68 @@
+version: 1
+name: React Native Keyboard and Text Input Rules
+
+purpose: >-
+  Mandatory cross-platform rules ensuring the software keyboard never covers
+  the focused TextInput, validation message, submit action, or required context.
+
+platformSetup:
+  android:
+    windowSoftInputMode: adjustResize
+    requirements:
+      - Keep android:windowSoftInputMode="adjustResize" on the main activity.
+      - Verify behavior with gesture navigation and three-button navigation.
+      - Do not rely on absolute screen heights while the keyboard is visible.
+  ios:
+    requirements:
+      - Use KeyboardAvoidingView with behavior padding for ordinary full-screen forms.
+      - Enable automaticallyAdjustKeyboardInsets on form ScrollViews when supported.
+      - Include the safe-area bottom inset when the keyboard is closed.
+
+screenRules:
+  - Every screen containing editable fields must have a flex-1 keyboard-aware root.
+  - Long or potentially scrollable forms must place fields inside a ScrollView.
+  - The focused input and its inline validation message must remain visible above the keyboard.
+  - Use KeyboardAvoidingView behavior padding on iOS and height on Android unless a tested navigator/header layout requires a documented offset.
+  - Set keyboardVerticalOffset from the actual visible native/navigation header height; never guess a magic offset.
+  - Use keyboardShouldPersistTaps handled so validation and submit controls remain operable.
+  - Use keyboardDismissMode interactive on iOS and on-drag on Android.
+  - Preserve enough content-container bottom padding for the final field and submit button to scroll above the keyboard.
+  - Combine keyboard avoidance with react-native-safe-area-context without double-applying bottom insets.
+  - Fixed bottom actions must move above the keyboard or become part of the scrollable form while it is visible.
+  - Modals, sheets, OTP inputs, search fields, multiline inputs, and landscape layouts follow the same visibility contract.
+
+focusRules:
+  - Configure returnKeyType and onSubmitEditing so Next moves to the next logical field and Done submits or dismisses safely.
+  - Focus or scroll to the first invalid field after failed submission.
+  - Do not dismiss the keyboard when the user taps another field.
+  - Allow an intentional background tap or scroll gesture to dismiss the keyboard.
+  - Keep password-manager and autofill behavior available through appropriate textContentType and autoComplete values.
+
+accessibilityRules:
+  - Keyboard avoidance must work with large text and screen zoom.
+  - Focus order must match visual order.
+  - Never hide the focused control or error behind a custom accessory/footer.
+  - Do not force focus changes while a screen reader user is reviewing an error.
+
+testingRules:
+  - Test the first, middle, and final TextInput with the keyboard open.
+  - Test that the final submit action can be reached without closing the keyboard manually.
+  - Test inline validation visibility for a focused invalid field.
+  - Test Android adjustResize and iOS keyboard avoidance on a small phone viewport.
+  - Test portrait and any supported landscape orientation.
+  - Test a hardware-back or Done-key keyboard dismissal path.
+
+prohibitedPatterns:
+  - A form inside a plain fixed-height View with no keyboard-aware scrolling.
+  - Android pan mode for ordinary forms.
+  - Hardcoded spacer heights intended to imitate a keyboard.
+  - Absolute-positioned submit buttons that remain behind the keyboard.
+  - Nested vertical ScrollViews that compete for keyboard focus.
+  - Disabling scrolling while an editable field can be covered.
+
+completionChecklist:
+  - No supported keyboard covers a focused TextInput or its error.
+  - Every form field and submit action remains reachable.
+  - Android and iOS use their appropriate keyboard behavior.
+  - Safe-area and keyboard insets are not duplicated.
+  - Keyboard dismissal, Next/Done flow, accessibility, and tests are implemented.

@@ -1,0 +1,10 @@
+{
+  "collectedData": [
+    "name",
+    "phone"
+  ],
+  "permissions": [],
+  "crossAppTracking": false,
+  "reviewRequiredBeforeStoreSubmission": true,
+  "thirdPartySdkManifestsMustBeReviewed": true
+}

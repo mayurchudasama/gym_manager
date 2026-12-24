@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Generated test fixtures only"
+paths = ['''test/''', '''__tests__/''']

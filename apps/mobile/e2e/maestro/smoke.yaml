@@ -1,0 +1,5 @@
+appId: com.gymmanager.app.dev
+---
+- launchApp:
+    clearState: true
+- assertVisible: Home

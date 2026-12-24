@@ -1,0 +1,172 @@
+version: 1
+name: React Native Local Design Input Asset Rules
+
+purpose: >-
+  Mandatory asset-analysis and implementation rules used only when
+  design.source is design-input. Convert UI glyphs to vector icons and extract
+  genuine raster artwork from supplied screen exports without rasterizing UI.
+
+activation:
+  requiredWhen: "design.source == design-input"
+  forbiddenWhen: "design.source != design-input"
+  figmaCallsAllowed: false
+
+sourcePriority:
+  - approved-screen-requirements
+  - design.localAssets.icons-images-logos
+  - api.screenMappings.designFile
+  - visual-semantic-analysis
+
+classification:
+  uiIconExamples:
+    - back
+    - close
+    - search
+    - menu
+    - home
+    - profile
+    - settings
+    - chevron
+    - visibility
+    - bottom-tab-icon
+    - drawer-item-icon
+  rasterImageExamples:
+    - photo
+    - illustration
+    - banner
+    - thumbnail
+    - avatar
+    - textured-background
+  brandAssetExamples:
+    - app-logo
+    - partner-logo
+    - trademark
+    - custom-product-glyph
+
+iconRules:
+  library: react-native-vector-icons
+  packageModel: "@react-native-vector-icons/<icon-set>"
+  deprecatedPackageForbidden: react-native-vector-icons
+  requirements:
+    - id: ui-icons-use-vector-library
+      requirement: >-
+        Every recognizable UI or system icon found in a local screen export
+        must use the closest semantic icon from a maintained
+        @react-native-vector-icons icon-set package.
+    - id: never-crop-ui-icons
+      requirement: Never crop, trace, screenshot, or bundle a UI icon as a raster image.
+    - id: semantic-match-first
+      requirement: >-
+        Match the icon's meaning first, then its outlined, filled, rounded, or
+        sharp style. Do not select an icon only because its silhouette is similar.
+    - id: minimal-icon-families
+      requirement: >-
+        Prefer one icon family for the application and install only the icon-set
+        packages actually used. A second family requires a documented fidelity reason.
+    - id: centralized-icon-map
+      requirement: >-
+        Create a typed reusable AppIcon component and central semantic-name map;
+        screens must not scatter library-specific icon names.
+    - id: preserve-visual-contract
+      requirement: Match visible size, color, weight, alignment, active state, and disabled state.
+    - id: accessible-icon-actions
+      requirement: >-
+        Icon-only actions must have an accessibilityLabel, button role, and at
+        least a 44x44 logical-pixel touch target. Decorative icons must be hidden
+        from accessibility services.
+    - id: no-unicode-substitutes
+      requirement: Do not use emoji, Unicode symbols, or text characters as icon substitutes.
+    - id: protect-brand-assets
+      requirement: >-
+        Do not replace a logo, trademark, or genuinely custom product glyph with
+        a generic vector icon. Prefer the separately supplied local icon/logo;
+        otherwise record it as unresolved instead of inventing it.
+
+imageRules:
+  outputDirectory: src/assets/design-input/images
+  requirements:
+    - id: crop-raster-content-only
+      requirement: >-
+        Crop only genuine raster content such as photos, illustrations, banners,
+        thumbnails, avatars, or textured backgrounds from the original supplied
+        screen export.
+    - id: prefer-dedicated-assets
+      requirement: >-
+        Prefer matching files from design.localAssets.images,
+        design.localAssets.logos, branding.assets.splashLogo, or
+        branding.assets.splashBackgroundImage. The approved splash logo may be
+        reused as the in-app brand logo. Crop a screen export only when no
+        equivalent dedicated source asset exists.
+    - id: never-rasterize-interface
+      requirement: >-
+        Never crop text, form controls, buttons, cards, borders, shadows,
+        gradients, navigation chrome, or UI icons as an image.
+    - id: exact-bounds
+      requirement: >-
+        Crop at the original screen-export resolution using the tight content
+        bounds. Exclude adjacent text, padding belonging to the layout, device
+        chrome, selection marks, and unrelated background pixels.
+    - id: preserve-quality
+      requirement: >-
+        Preserve transparency and aspect ratio where applicable. Never upscale a
+        crop. Record a low-resolution warning when the source cannot satisfy its
+        largest rendered size.
+    - id: format-by-content
+      requirement: >-
+        Use PNG for transparency or pixel-critical artwork and WebP/JPEG for
+        photographic content when supported by the existing project toolchain.
+    - id: deduplicate-crops
+      requirement: Reuse one output asset when identical artwork appears on multiple screens.
+    - id: responsive-rendering
+      requirement: >-
+        Render extracted assets with explicit aspect ratio and the appropriate
+        resizeMode; do not use fixed dimensions that break supported layouts.
+    - id: reference-files-not-runtime-assets
+      requirement: >-
+        Local screen exports are design references and must not be bundled into
+        the application. Only approved dedicated assets and extracted outputs may
+        be imported by runtime code.
+
+cropManifest:
+  output: .rn-factory/design-input-asset-analysis.json
+  requiredFields:
+    - sourceMode
+    - iconMatches
+    - imageCrops
+    - reusedLocalAssets
+    - unresolvedAssets
+    - warnings
+  iconMatchFields:
+    - screenId
+    - semanticName
+    - package
+    - iconSet
+    - libraryName
+    - evidence
+  imageCropFields:
+    - screenId
+    - sourceFile
+    - outputFile
+    - x
+    - y
+    - width
+    - height
+    - format
+    - renderedUsage
+
+verificationRules:
+  - Verify every generated asset path exists and every runtime import resolves.
+  - Verify no screen export itself is imported by application source code.
+  - Verify every ordinary UI icon resolves through AppIcon.
+  - Verify icon-only controls have accessibility metadata and sufficient touch targets.
+  - Verify crops contain no neighboring UI or text and are not upscaled.
+  - Add focused tests for the AppIcon semantic map and important image render variants.
+  - Persist design-input-asset-analysis.json even when no crops are necessary.
+
+completionChecklist:
+  - The contract was activated only for design-input mode.
+  - UI icons use maintained package-per-icon-set vector icon packages.
+  - Brand/custom assets were preserved rather than approximated.
+  - Raster imagery uses dedicated assets or exact screen-export crops.
+  - No screen export, UI chrome, or text was bundled as an image.
+  - Asset analysis, unresolved items, and quality warnings were reported.

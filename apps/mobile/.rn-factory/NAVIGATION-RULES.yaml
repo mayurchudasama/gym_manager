@@ -1,0 +1,173 @@
+version: 1
+name: React Native Navigation Generation Rules
+
+purpose: >-
+  Mandatory rules for analyzing generated application screens and selecting
+  Stack, Bottom Tab, Drawer, modal, and nested navigation automatically.
+
+stack:
+  root: "@react-navigation/native"
+  stack: "@react-navigation/native-stack"
+  bottomTabs: "@react-navigation/bottom-tabs"
+  drawer: "@react-navigation/drawer"
+
+sourcePriority:
+  - explicit-screen-navigation-contract
+  - approved-screen-requirements
+  - explicit-screen-api-mapping-routes
+  - figma-navigation-components-and-prototype-links
+  - design-input-screen-exports
+  - screen-names-and-visible-navigation-controls
+
+analysisRules:
+  - Treat api.screenMappings[].navigation as authoritative when its navigator is not auto; use design inference only for auto values.
+  - Implement every navigation.actions entry using its event, destinationScreenId, mode, and optional params contract.
+  - Exactly one initial screen may be selected; preserve explicit public/protected access and parentNavigator grouping.
+  - Inspect every supplied screen before choosing the navigation hierarchy.
+  - Group screens by shared navigation chrome and user flow.
+  - Treat repeated bottom navigation with stable destinations as a Bottom Tab Navigator.
+  - Treat a hamburger button, side panel, or repeated side-menu destinations as a Drawer Navigator.
+  - Treat forward/back flows, details, forms, and drill-down screens as Stack routes.
+  - Treat overlays, sheets, dialogs, and full-screen takeovers as modal presentations.
+  - Do not infer Bottom Tabs or Drawer from a single ambiguous icon.
+  - Do not create duplicate routes for visual states of the same screen.
+  - Preserve authentication and onboarding outside the authenticated application shell.
+
+bottomTabDetection:
+  requiredEvidence:
+    minimumSignals: 2
+    signals:
+      - A navigation bar is persistently visible at the bottom on multiple primary screens.
+      - The same destination labels or icons repeat across primary screens.
+      - One destination has a selected state while the others have inactive states.
+      - Screen requirements explicitly describe tabs or bottom navigation.
+      - Figma prototype links switch between peer-level destinations.
+  generation:
+    navigator: createBottomTabNavigator
+    rules:
+      - Create one route per unique primary destination.
+      - Use stable typed route names and params.
+      - Preserve selected and inactive icon/label states from the design.
+      - Respect safe-area insets and platform keyboard behavior.
+      - Hide the tab bar only on explicitly designed child/detail screens.
+      - Nest a Native Stack inside a tab when that tab has drill-down routes.
+      - Do not implement a custom tab bar unless the design cannot be expressed with screenOptions or tabBarButton.
+
+drawerDetection:
+  requiredEvidence:
+    minimumSignals: 2
+    signals:
+      - A hamburger/menu control opens a side panel.
+      - A side navigation panel is present in supplied designs.
+      - The same menu destinations appear across multiple screens.
+      - Screen requirements explicitly describe a drawer or side menu.
+      - Figma prototype links connect the menu control to a drawer frame.
+  generation:
+    navigator: createDrawerNavigator
+    rules:
+      - Create one typed route per approved drawer destination.
+      - Match drawer width, side, overlay, header, icons, active states, and safe areas to the design.
+      - Use a reusable custom drawerContent component only when required by the design.
+      - Keep logout and destructive actions out of ordinary navigation routes and require confirmation where appropriate.
+      - Close the drawer after a destination or action is selected.
+      - Preserve accessibility labels, roles, focus order, and larger text behavior.
+
+nestedNavigation:
+  authenticationOnly:
+    hierarchy: RootStack(AuthStack, AppStack)
+  bottomTabsOnly:
+    hierarchy: RootStack(AuthStack, AppTabs(TabStack...))
+  drawerOnly:
+    hierarchy: RootStack(AuthStack, AppDrawer(DrawerStack...))
+  drawerWithBottomTabs:
+    preferredHierarchy: RootStack(AuthStack, AppDrawer(MainTabs(TabStack...), DrawerOnlyRoutes...))
+    alternativeHierarchy: RootStack(AuthStack, AppTabs(TabRoutes..., MenuDrawer))
+    selectionRule: >-
+      Use the hierarchy evidenced by the design. Prefer Drawer wrapping Bottom Tabs
+      when the drawer is available from most authenticated screens.
+
+routeRules:
+  - Define TypeScript param lists for every navigator.
+  - Never use any for route or navigation props.
+  - Keep route names centralized and stable.
+  - Deep-link paths must map to the same typed routes.
+  - Do not pass secrets, tokens, passwords, OTPs, or large response objects in route params.
+  - Pass identifiers in params and load server state through feature query hooks.
+  - Reset authentication history after sign-in and sign-out when required.
+  - Support Android hardware back behavior and iOS gestures.
+  - Prevent duplicate navigation during pending submissions.
+
+dependencyRules:
+  bottomTabs:
+    required:
+      - "@react-navigation/bottom-tabs"
+  drawer:
+    required:
+      - "@react-navigation/drawer"
+      - react-native-gesture-handler
+      - react-native-reanimated
+      - react-native-worklets
+    setup:
+      - Follow the installed React Native and library versions' native setup.
+      - Import react-native-gesture-handler before navigation renders when required.
+      - Configure the Reanimated/Worklets Babel plugin only when required by the installed version.
+      - Verify Android and iOS autolinking after dependency installation.
+  rule: Install only dependencies required by the detected navigation pattern.
+
+visualRules:
+  - Reuse supplied icons and assets when available.
+  - Match active/inactive colors, typography, spacing, badges, separators, and elevation.
+  - Respect light/dark themes and localization.
+  - Support long translated labels without clipping important navigation controls.
+  - Use accessibilityRole tab for custom tab controls and button/menu semantics for drawer controls.
+
+safeAreaRules:
+  provider: react-native-safe-area-context
+  requirements:
+    - Wrap the application root in SafeAreaProvider exactly once.
+    - Custom headers must consume the top inset with SafeAreaView edges top or useSafeAreaInsets; never position header content underneath the status bar.
+    - Custom screen footers and fixed bottom actions must consume the bottom inset on both Android and iOS.
+    - Bottom Tab height and padding must include the runtime bottom inset; never use a fixed tab-bar height that excludes it.
+    - Do not add the same inset in both navigator and screen content, which creates doubled padding.
+    - Configure StatusBar icon contrast for the visible header/background and verify edge-to-edge Android behavior.
+    - Keep interactive content outside Android gesture and three-button navigation areas and iOS home-indicator areas.
+    - Test at least one Android gesture-navigation device, one Android three-button-navigation device, and one iPhone with a home indicator.
+
+stateRules:
+  - Navigation state is client state; do not store it as server state.
+  - Do not duplicate React Navigation state in Zustand or Redux without a documented requirement.
+  - Notification and deep-link entry must resolve through the root navigator.
+  - Restore only safe navigation state; never persist sensitive route params.
+
+testingRules:
+  - Test the unauthenticated and authenticated root branches.
+  - Test every Bottom Tab destination when tabs are generated.
+  - Test opening, closing, and selecting Drawer destinations when a drawer is generated.
+  - Test nested detail navigation and back behavior.
+  - Test deep-link route resolution for configured links.
+  - Test accessibility labels for tab and drawer actions.
+
+decisionReport:
+  output: ".rn-factory/navigation-analysis.json"
+  requiredFields:
+    - detectedPattern
+    - evidence
+    - rootHierarchy
+    - routes
+    - installedDependencies
+    - ambiguousItems
+  detectedPatternValues:
+    - stack-only
+    - bottom-tabs
+    - drawer
+    - drawer-with-bottom-tabs
+
+completionChecklist:
+  - Every approved screen is reachable through the intended flow.
+  - Bottom Tabs are generated only when supported by design evidence.
+  - Drawer is generated only when supported by design evidence.
+  - Navigator nesting matches authentication and application-shell boundaries.
+  - Routes and params are fully typed.
+  - Deep links, back behavior, safe areas, localization, and accessibility are handled.
+  - Navigation tests pass.
+  - navigation-analysis.json records the decision and evidence.

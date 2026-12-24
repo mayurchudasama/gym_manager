@@ -1,0 +1,29 @@
+{
+  "name": "@gym/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Backend API and admin CMS for the Gym Manager app. Gym data code in src/gym, business rules from @gym/domain, MySQL (one database, gym_id on every gym row). Node 22 built-ins plus mysql2.",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "mysql:init": "sh scripts/mysql.sh init",
+    "mysql": "sh scripts/mysql.sh start",
+    "mysql:stop": "sh scripts/mysql.sh stop",
+    "phpmyadmin": "php -S 127.0.0.1:8080 -t /usr/local/share/phpmyadmin",
+    "start": "node --env-file-if-exists=.env --experimental-transform-types --disable-warning=ExperimentalWarning --import ./src/register.mjs src/server.ts",
+    "dev": "node --watch --env-file-if-exists=.env --experimental-transform-types --disable-warning=ExperimentalWarning --import ./src/register.mjs src/server.ts",
+    "manage": "node --env-file-if-exists=.env --experimental-transform-types --disable-warning=ExperimentalWarning --import ./src/register.mjs scripts/manage.ts",
+    "test": "node --env-file-if-exists=.env --experimental-transform-types --disable-warning=ExperimentalWarning --import ./src/register.mjs --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@gym/domain": "workspace:*",
+    "mysql2": "^3.27.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "typescript": "^5.8.3"
+  }
+}

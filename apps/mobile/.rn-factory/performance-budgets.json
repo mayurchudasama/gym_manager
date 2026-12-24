@@ -1,0 +1,11 @@
+{
+  "hermesRequired": true,
+  "budgets": {
+    "androidBundleKb": 3000,
+    "iosBundleKb": 3000,
+    "gzipBundleKb": 1000,
+    "totalAssetsKb": 15000,
+    "startupMs": 2500,
+    "slowRenderMs": 16
+  }
+}

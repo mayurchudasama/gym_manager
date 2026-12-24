@@ -1,0 +1,244 @@
+version: 1
+name: React Native Screen Validation Rules
+
+purpose: >-
+  Mandatory rules for generating, modifying, reviewing, and testing forms in
+  RN Factory applications. Apply these rules to every interactive screen.
+
+stack:
+  form: react-hook-form
+  schema: zod
+  resolver: "@hookform/resolvers/zod"
+  localization: react-i18next
+
+defaults:
+  validationMode: onBlur
+  revalidateMode: onChange
+  criteriaMode: firstError
+  trimTextInput: true
+  disableSubmitWhileSubmitting: true
+  preventDuplicateSubmission: true
+  focusFirstInvalidField: true
+  scrollToFirstInvalidField: true
+  errorDisplay:
+    placement: below-field
+    reserveSpace: true
+    accessibilityRole: alert
+    accessibilityLiveRegion: polite
+    setAccessibilityInvalid: true
+
+sourcePriority:
+  - approved-screen-validation-contract
+  - screen-requirements
+  - swagger-request-schema
+  - swagger-parameter-schema
+  - design-input-or-figma-field-semantics
+  - safe-defaults
+
+swaggerInference:
+  required: required
+  format:
+    email: email
+    uri: url
+    url: url
+    date: date
+    date-time: dateTime
+    uuid: uuid
+  minLength: minLength
+  maxLength: maxLength
+  pattern: pattern
+  minimum: min
+  maximum: max
+  minItems: minItems
+  maxItems: maxItems
+  enum: oneOf
+  description: helperText
+  deprecated: doNotGenerateWithoutApproval
+
+supportedRules:
+  - required
+  - email
+  - phone
+  - url
+  - uuid
+  - minLength
+  - maxLength
+  - exactLength
+  - min
+  - max
+  - integer
+  - decimal
+  - pattern
+  - oneOf
+  - sameAs
+  - differentFrom
+  - accepted
+  - date
+  - dateTime
+  - dateBefore
+  - dateAfter
+  - containsUppercase
+  - containsLowercase
+  - containsNumber
+  - containsSpecialCharacter
+  - minItems
+  - maxItems
+  - fileType
+  - fileSize
+
+generationRules:
+  - id: schema-per-form
+    requirement: Every form must have an explicit Zod schema and inferred TypeScript form type.
+  - id: controller-per-native-field
+    requirement: React Native controlled inputs must use React Hook Form Controller or useController.
+  - id: inline-field-errors
+    requirement: A field validation error must render directly below the related field, never only as a toast or generic alert.
+  - id: stable-layout
+    requirement: Reserve error space when practical so validation messages do not cause disruptive layout jumps.
+  - id: localized-messages
+    requirement: >-
+      Validation schemas must emit localization keys, every emitted key must
+      exist in every supported locale, and the field/error component must call
+      the translation function before rendering. Never render a localization
+      key such as validation.username.required to the user.
+  - id: readable-missing-key-fallback
+    requirement: >-
+      Supply a safe human-readable defaultValue when resolving validation keys,
+      so a missing translation can never expose the raw key in production.
+  - id: accessible-errors
+    requirement: Invalid controls must expose accessibilityState.invalid and error text must use accessibilityRole alert.
+  - id: no-validation-in-screen
+    requirement: >-
+      Keep Zod schemas, reusable validation rules, payload normalization, and
+      backend field-error mapping outside route screens, JSX render bodies, and
+      transport services. Screens consume a typed feature form/workflow hook.
+  - id: client-and-server-errors
+    requirement: Map normalized backend fieldErrors to React Hook Form setError so server validation appears below the correct field.
+  - id: safe-server-messages
+    requirement: Never render raw stack traces, transport objects, secrets, or unapproved backend messages.
+  - id: submit-guard
+    requirement: Validate before mutation, disable submit while pending, and prevent duplicate submission.
+  - id: preserve-input
+    requirement: Preserve entered values after recoverable API failures.
+  - id: keyboard-behavior
+    requirement: Focus or scroll to the first invalid field after an unsuccessful submit.
+  - id: tests-required
+    requirement: Add tests for required fields, format rules, cross-field rules, server field errors, and successful submission.
+
+fieldContract:
+  requiredProperties:
+    - name
+    - type
+    - labelKey
+    - rules
+  optionalProperties:
+    - helperTextKey
+    - placeholderKey
+    - defaultValue
+    - normalize
+    - keyboardType
+    - autoCapitalize
+    - secureTextEntry
+    - apiRequestField
+    - apiFieldErrorKeys
+    - conditionalRules
+
+conditionalRuleShape:
+  when:
+    field: string
+    operator: "equals | notEquals | includedIn | truthy | falsy"
+    value: unknown
+  rule:
+    type: supportedRule
+    value: unknown
+    messageKey: string
+
+screenContractExample:
+  screenId: create-account
+  formId: createAccountForm
+  submitOperationId: registerUser
+  fields:
+    - name: email
+      type: email
+      labelKey: auth.createAccount.email.label
+      normalize: lowercase
+      apiRequestField: email
+      apiFieldErrorKeys: [email, username]
+      rules:
+        - type: required
+          messageKey: validation.email.required
+        - type: email
+          messageKey: validation.email.invalid
+        - type: maxLength
+          value: 254
+          messageKey: validation.email.maxLength
+    - name: password
+      type: password
+      labelKey: auth.createAccount.password.label
+      secureTextEntry: true
+      rules:
+        - type: required
+          messageKey: validation.password.required
+        - type: minLength
+          value: 8
+          messageKey: validation.password.minLength
+        - type: containsUppercase
+          messageKey: validation.password.uppercase
+        - type: containsLowercase
+          messageKey: validation.password.lowercase
+        - type: containsNumber
+          messageKey: validation.password.number
+    - name: confirmPassword
+      type: password
+      labelKey: auth.createAccount.confirmPassword.label
+      secureTextEntry: true
+      rules:
+        - type: required
+          messageKey: validation.confirmPassword.required
+        - type: sameAs
+          field: password
+          messageKey: validation.confirmPassword.mismatch
+
+serverErrorMapping:
+  normalizedShape:
+    message: string
+    statusCode: number
+    code: string
+    fieldErrors: "Record<string, string>"
+  behavior:
+    - Match backend keys using each field's apiFieldErrorKeys.
+    - Call setError with type server for every recognized field error.
+    - Show one safe form-level fallback for unrecognized errors.
+    - Clear a server field error when that field changes and is valid again.
+
+outputStructure:
+  schema: "src/features/<feature>/validation/<form>.schema.ts"
+  types: "src/features/<feature>/validation/<form>.types.ts"
+  formHook: "src/features/<feature>/hooks/use-<form>.ts"
+  fieldComponent: "src/design-system/components/FormField.tsx"
+  translations: "src/localization/locales/<language>/common.json"
+  tests: "src/features/<feature>/validation/__tests__/<form>.test.ts"
+
+prohibitedPatterns:
+  - Validate only inside a button onPress callback.
+  - Combine validation, API calls, token persistence, navigation, and state updates in one screen callback.
+  - Display all field errors only in a toast, snackbar, modal, or generic alert.
+  - Hardcode English validation messages in screen components.
+  - Pass error.message containing a localization key directly to a Text component.
+  - Trust screenshots or field labels as authoritative business validation.
+  - Invent constraints that conflict with Swagger or approved screen requirements.
+  - Send invalid data and rely only on the backend for basic client validation.
+  - Use any for form values, request payloads, responses, or field errors.
+  - Log passwords, OTPs, tokens, personal data, or complete validation payloads.
+
+completionChecklist:
+  - Zod schema matches approved requirements and Swagger constraints.
+  - Form type is inferred from the schema.
+  - Every required field shows its error below the field.
+  - Cross-field and conditional validation is covered.
+  - Backend field errors map to the correct controls.
+  - Validation messages are localized.
+  - Every schema validation key resolves in every supported locale and no rendered message equals its raw key.
+  - Submit is guarded against invalid and duplicate requests.
+  - Accessibility metadata is present.
+  - Validation unit/component tests pass.

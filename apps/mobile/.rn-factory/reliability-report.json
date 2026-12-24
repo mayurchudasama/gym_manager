@@ -1,0 +1,20 @@
+{
+  "offlineCache": false,
+  "cacheMaxAgeHours": 24,
+  "safeRequestRetries": 0,
+  "mutationQueue": false,
+  "remoteConfigPath": "/mobile/config",
+  "queuedDataPolicy": "non-sensitive-only",
+  "automaticallyRetriedMethods": [
+    "GET",
+    "HEAD",
+    "OPTIONS"
+  ],
+  "neverAutomaticallyRetried": [
+    "authentication",
+    "payments",
+    "POST",
+    "PATCH",
+    "DELETE"
+  ]
+}

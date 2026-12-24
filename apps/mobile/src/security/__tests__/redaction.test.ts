@@ -1,0 +1,1 @@
+import {redact} from '../redaction'; describe('redact', () => { it('removes tokens and PII recursively', () => { expect(redact({email: 'person@example.com', nested: {authorization: 'Bearer token'}})).toEqual({email: '[REDACTED]', nested: {authorization: '[REDACTED]'}}); }); });

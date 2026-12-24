@@ -1,0 +1,54 @@
+version: 1
+name: design-input-pixel-fidelity
+appliesWhen: design.source == design-input
+
+principles:
+  - Every api.screenMappings entry with designFile is an authoritative visual contract.
+  - Functional correctness does not compensate for missing or generic UI.
+  - Never replace a supplied screen with SimpleFeatureScreen, a title-and-description placeholder, or a generic action card.
+  - Shared components are encouraged only when their variants reproduce every visible difference in the references.
+
+requiredWorkflow:
+  - Open every referenced designFile at original resolution before implementation.
+  - Record reference pixel width and height.
+  - Inventory all visible regions: system-safe-area behavior, header, branding, controls, copy, cards, lists, imagery, states, fixed actions, and navigation chrome.
+  - Convert reference pixels into responsive React Native layout proportions; preserve alignment, hierarchy, spacing, radius, typography, color, and aspect ratio.
+  - Implement the complete visible screen even when it has no mapped API. Use typed presentation models or explicit empty/loading/error states without deleting the designed success layout.
+  - Keep API loading/error/empty states separate from the design-faithful populated state.
+  - Verify small and large supported viewports, safe areas, keyboard behavior, and scroll/fixed-footer behavior.
+
+forbidden:
+  - Marking a screen verified when visible sections are omitted.
+  - Using one generic header for references with materially different headers.
+  - Using SimpleFeatureScreen for a mapped design screen.
+  - Replacing a designed list with one generic action card.
+  - Replacing designed information rows with prose.
+  - Reporting completion while any mapped screen is simplified, placeholder, partial, or awaiting manual pixel-fidelity work.
+
+report:
+  path: .rn-factory/design-fidelity-report.json
+  requiredRootFields: [sourceMode, screens, sharedComponents]
+  requiredScreenFields:
+    - screenId
+    - screenName
+    - designFile
+    - implementationFile
+    - referenceWidth
+    - referenceHeight
+    - status
+    - visibleElements
+    - verifiedElements
+    - deviations
+  constraints:
+    - One report entry must exist for every mapped designFile.
+    - status must be verified.
+    - visibleElements and verifiedElements must contain the same complete inventory.
+    - deviations must be empty.
+    - implementationFile must exist inside src and must be the dedicated route-level screen.
+
+completionGate:
+  - All mapped designs have verified report entries.
+  - No mapped implementation imports SimpleFeatureScreen.
+  - No unresolved visual deviations remain.
+  - Typecheck, formatter, relevant component tests, navigation tests, and form tests pass.
+  - Status complete is forbidden until this gate passes.
